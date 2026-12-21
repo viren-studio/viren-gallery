@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viren Gallery</title>
+  <meta name="google-site-verification" content="LvllIZJcSoXr66swOnKKtln_8wVJVEKbnZBtfCF49iE" />
+  <meta name="description" content="Viren Gallery — curated cosplay photo collections, HD previews, and ZIP downloads." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Viren Gallery" />
+  <meta property="og:title" content="Viren Gallery" />
+  <meta property="og:description" content="Discover, enjoy, and download curated cosplay collections." />
+  <meta property="og:url" content="https://viren-studio.github.io/Viren/" />
+  <meta property="og:image" content="https://viren-studio.github.io/Viren/banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- PWA & Mobile Theme -->
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <style>
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      --bg: #070b14;
+      --card: #0e1422;
+      --border: rgba(124, 179, 255, 0.12);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #7cb3ff;
+      --accent-bright: #c7e0ff;
+      --glow-soft: 0 0 12px rgba(124, 179, 255, 0.12);
+      --glow-hero: 0 0 22px rgba(124, 179, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      overflow-x: hidden;
+      background: var(--bg);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      padding-top: 68px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(124, 179, 255, 0.08), transparent 44%),
+        radial-gradient(circle at 84% 24%, rgba(56, 189, 248, 0.06), transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(59, 130, 246, 0.07), transparent 54%);
+      pointer-events: none;
+      z-index: 0;
+      transform: translateZ(0);
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      transform: translateZ(0);
+      will-change: transform;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(100% - 2rem, 1120px);
+      margin-inline: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .navbar {
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(124, 179, 255, 0.14);
+      background: #070b14;
+      box-shadow: 0 2px 14px rgba(7, 11, 20, 0.55);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo span {
+      color: var(--accent);
+      font-style: normal;
+      text-shadow: 0 0 8px rgba(124, 179, 255, 0.25);
+    }
+
+    .cam-icon {
+      width: 22px;
+      height: 22px;
+      stroke: var(--text);
+      flex-shrink: 0;
+    }
+
+    .cam-icon.small {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent);
+      filter: drop-shadow(0 0 4px rgba(124, 179, 255, 0.28));
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .nav-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(124, 179, 255, 0.28);
+      background: var(--card);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--glow-soft);
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .nav-icon-btn:hover,
+    .nav-icon-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+      transform: scale(1.05);
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.32);
+    }
+
+    .lang-dropdown {
+      position: relative;
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 0.55rem);
+      right: 0;
+      min-width: 158px;
+      max-height: 70vh;
+      overflow-y: auto;
+      background: #0e1422;
+      border: 1px solid rgba(124, 179, 255, 0.28);
+      border-radius: 14px;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      box-shadow: 0 14px 34px rgba(4, 7, 13, 0.72), var(--glow-soft);
+      z-index: 80;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .lang-option {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .lang-option:hover {
+      background: rgba(124, 179, 255, 0.1);
+    }
+
+    .lang-option.active {
+      background: rgba(124, 179, 255, 0.16);
+      border-color: rgba(124, 179, 255, 0.36);
+      color: var(--accent-bright);
+      font-weight: 600;
+    }
+
+    .lang-code {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .lang-option.active .lang-code {
+      color: var(--accent);
+    }
+
+    .hero {
+      position: relative;
+      margin-top: 1.5rem;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid rgba(124, 179, 255, 0.24);
+      box-shadow: var(--glow-hero);
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      contain: paint;
+    }
+
+    .hero-shiny-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 4;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(199, 224, 255, 0.45);
+      background: rgba(7, 11, 20, 0.86);
+      color: var(--accent-bright);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.28);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .hero-shiny-btn:hover {
+      transform: scale(1.06);
+      border-color: var(--accent);
+      background: rgba(124, 179, 255, 0.22);
+      box-shadow: 0 0 20px rgba(124, 179, 255, 0.45);
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+      transform: translateZ(0);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(7, 11, 20, 0.91) 0%, rgba(7, 11, 20, 0.62) 48%, rgba(7, 11, 20, 0.14) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: conic-gradient(
+        from var(--angle),
+        transparent 0deg 255deg,
+        rgba(124, 179, 255, 0.18) 298deg,
+        rgba(124, 179, 255, 0.68) 340deg,
+        rgba(216, 236, 255, 0.85) 356deg,
+        transparent 360deg
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      filter: drop-shadow(0 0 7px rgba(124, 179, 255, 0.35));
+      animation: heroNeonSpin 5s linear infinite;
+      pointer-events: none;
+      z-index: 3;
+      will-change: transform;
+    }
+
+    @keyframes heroNeonSpin {
+      to {
+        --angle: 360deg;
+      }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 2.25rem;
+      max-width: 460px;
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-title span {
+      color: var(--accent);
+      font-style: normal;
+      text-shadow: 0 0 12px rgba(124, 179, 255, 0.35);
+    }
+
+    .hero-content p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #070b14;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.7rem 1.4rem;
+      border-radius: 999px;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.28);
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+
+    .hero-btn:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(124, 179, 255, 0.45);
+    }
+
+    .search-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-top: 1.35rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.78rem 2.85rem 0.78rem 1rem;
+      border-radius: 12px;
+      background: rgba(124, 179, 255, 0.14);
+      border: 1px solid rgba(124, 179, 255, 0.36);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      outline: none;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.16);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-input::-webkit-search-cancel-button,
+    .search-input::-webkit-search-decoration,
+    .search-input::-webkit-search-results-button,
+    .search-input::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+
+    .search-input::placeholder {
+      color: rgba(238, 242, 255, 0.65);
+      font-weight: 500;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: rgba(124, 179, 255, 0.18);
+      box-shadow: 0 0 20px rgba(124, 179, 255, 0.32);
+    }
+
+    .search-icon,
+    .search-clear {
+      position: absolute;
+      right: 0.95rem;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      opacity: 0.9;
+    }
+
+    .search-icon {
+      pointer-events: none;
+    }
+
+    .search-icon svg,
+    .search-clear svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+    }
+
+    .search-clear {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 50%;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+
+    .search-clear:hover {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 2.5rem 1rem;
+      font-size: 0.92rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1.75rem 0 1.25rem;
+      flex-wrap: wrap;
+      scroll-margin-top: 5.2rem;
+    }
+
+    .section-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      width: auto;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      background: rgba(124, 179, 255, 0.11);
+      border: 1px solid rgba(124, 179, 255, 0.32);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--accent);
+      color: #070b14;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.36);
+    }
+
+    .count-badge {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .collection-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin: -0.6rem 0 1rem;
+    }
+
+    .cosplayer-tag {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      display: block;
+    }
+
+    .cosplayer-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.2s;
+    }
+
+    .cosplayer-link:hover {
+      color: var(--accent-bright);
+    }
+
+    .source-tag {
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: block;
+    }
+
+    .download-all-btn {
+      width: 100%;
+      margin: 0 0 1.15rem;
+      padding: 0.78rem 1rem;
+      border-radius: 12px;
+      background: rgba(124, 179, 255, 0.14);
+      border: 1px solid rgba(124, 179, 255, 0.36);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.16);
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .download-all-btn:hover:not(:disabled) {
+      background: var(--accent);
+      color: #070b14;
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(124, 179, 255, 0.38);
+    }
+
+    .download-all-btn:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      padding-bottom: 3rem;
+      align-items: stretch;
+    }
+
+    @media (min-width: 720px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+      }
+    }
+
+    .card {
+      background: #0e1422;
+      border: 1px solid rgba(124, 179, 255, 0.14);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      box-shadow: 0 0 12px rgba(7, 11, 20, 0.35);
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(124, 179, 255, 0.42);
+      box-shadow: 0 0 18px rgba(124, 179, 255, 0.2);
+    }
+
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: linear-gradient(
+        110deg,
+        #0a0f1c 25%,
+        rgba(124, 179, 255, 0.12) 50%,
+        #0a0f1c 75%
+      );
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.4s ease-in-out infinite;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .thumb-wrap.loaded,
+    .thumb-wrap.error {
+      background: #0a0f1c;
+      animation: none;
+    }
+
+    .thumb-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 16px rgba(124, 179, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.38s ease;
+    }
+
+    .thumb-wrap img.loaded {
+      opacity: 1;
+    }
+
+    .thumb-error-msg {
+      position: absolute;
+      inset: 0;
+      padding: 1.5rem 0.75rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.45rem;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .thumb-retry-btn {
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(124, 179, 255, 0.4);
+      background: rgba(124, 179, 255, 0.14);
+      color: var(--accent-bright);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .badge {
+      position: absolute;
+      top: 0.6rem;
+      left: 0.6rem;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(124, 179, 255, 0.22);
+      color: var(--accent-bright);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      z-index: 1;
+    }
+
+    .play-icon {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(124, 179, 255, 0.45);
+      box-shadow: 0 0 12px rgba(124, 179, 255, 0.25);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1rem;
+      z-index: 1;
+    }
+
+    .card-body {
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.38;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 0.45rem;
+    }
+
+    .card-source {
+      font-size: 0.76rem;
+      color: rgba(173, 204, 245, 0.78);
+      line-height: 1.4;
+      margin-top: 0.2rem;
+    }
+
+    .btn-download {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      width: 100%;
+      padding: 0.55rem 0.8rem;
+      border-radius: 10px;
+      background: rgba(124, 179, 255, 0.11);
+      border: 1px solid rgba(124, 179, 255, 0.32);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-download:hover {
+      background: var(--accent);
+      color: #070b14;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.36);
+    }
+
+    .fast-scroll-track {
+      position: fixed;
+      top: 4.5rem;
+      right: 4px;
+      bottom: 1.25rem;
+      width: 24px;
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(10px, 0, 0);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fast-scroll-track.visible,
+    .fast-scroll-track.dragging {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .fast-scroll-thumb {
+      position: absolute;
+      right: 0;
+      width: 10px;
+      min-height: 44px;
+      border-radius: 999px;
+      background: rgba(124, 179, 255, 0.42);
+      border: 1px solid rgba(199, 224, 255, 0.48);
+      box-shadow: 0 0 12px rgba(124, 179, 255, 0.25);
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      transform: translate3d(0, 0, 0);
+      transition: width 0.15s ease, background 0.15s ease;
+    }
+
+    .fast-scroll-track.dragging .fast-scroll-thumb,
+    .fast-scroll-thumb:hover {
+      width: 14px;
+      background: var(--accent);
+      cursor: grabbing;
+    }
+
+    footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .socials a {
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .socials a:hover {
+      border-color: var(--accent);
+      box-shadow: var(--glow-soft);
+    }
+
+    .footer-notice {
+      max-width: 680px;
+      margin: 0 auto 0.9rem;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .notice-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .notice-link:hover {
+      opacity: 0.85;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.92);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-card {
+      width: min(100%, 440px);
+      background: linear-gradient(180deg, #121a2c 0%, #0b101c 100%);
+      border: 1px solid rgba(124, 179, 255, 0.28);
+      border-radius: 22px;
+      padding: 1.85rem 1.5rem 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), var(--glow-hero);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(124, 179, 255, 0.14);
+      border: 1px solid rgba(124, 179, 255, 0.35);
+      box-shadow: var(--glow-soft);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      margin-bottom: 0.15rem;
+    }
+
+    .modal-title {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-body {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
+    }
+
+    .modal-contact-box {
+      background: rgba(7, 11, 20, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .modal-contact-box a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(124, 179, 255, 0.6);
+      padding-bottom: 1px;
+    }
+
+    .modal-contact-box a:hover {
+      opacity: 0.85;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: left;
+      background: rgba(7, 11, 20, 0.62);
+      border: 1px solid rgba(124, 179, 255, 0.2);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .setting-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .setting-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      border-radius: 999px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+      background: #070b14;
+    }
+
+    .shiny-pill {
+      display: inline-block;
+      margin: 0 auto;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(124, 179, 255, 0.12);
+      border: 1px solid rgba(124, 179, 255, 0.35);
+      color: var(--accent);
+    }
+
+    .gacha-stage {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      border-radius: 16px;
+      background: rgba(7, 11, 20, 0.82);
+      border: 1px solid rgba(124, 179, 255, 0.28);
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .gacha-stage::before,
+    .gacha-stage::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .gacha-stage::before {
+      left: 0;
+      background: linear-gradient(90deg, rgba(7, 11, 20, 0.96), transparent);
+    }
+
+    .gacha-stage::after {
+      right: 0;
+      background: linear-gradient(-90deg, rgba(7, 11, 20, 0.96), transparent);
+    }
+
+    .gacha-pointer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent), var(--accent-bright));
+      box-shadow: 0 0 12px rgba(124, 179, 255, 0.9);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .gacha-pointer::before,
+    .gacha-pointer::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+    }
+
+    .gacha-pointer::before {
+      top: 0;
+      border-top: 7px solid var(--accent-bright);
+    }
+
+    .gacha-pointer::after {
+      bottom: 0;
+      border-bottom: 7px solid var(--accent-bright);
+    }
+
+    .gacha-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 100%;
+      padding: 0 12px;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .gacha-slot {
+      flex: 0 0 112px;
+      height: 128px;
+      border-radius: 12px;
+      background: rgba(14, 20, 34, 0.95);
+      border: 1px solid rgba(124, 179, 255, 0.22);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gacha-slot.winner {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 18px rgba(124, 179, 255, 0.55);
+      transform: scale(1.04);
+    }
+
+    .gacha-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gacha-slot-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0.28rem 0.4rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #f8fafc;
+      background: linear-gradient(180deg, transparent, rgba(7, 11, 20, 0.92));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+      z-index: 2;
+    }
+
+    .gacha-result {
+      min-height: 2.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+    }
+
+    .gacha-result-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .gacha-result-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .gacha-actions {
+      display: flex;
+      gap: 0.55rem;
+      width: 100%;
+    }
+
+    .modal-btn {
+      margin-top: 0.35rem;
+      width: 100%;
+      background: var(--accent);
+      color: #070b14;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.8rem 1.4rem;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.25);
+      transition: transform 0.18s, opacity 0.18s;
+    }
+
+    .modal-btn:hover:not(:disabled) {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    .modal-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .modal-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .modal-btn.secondary {
+      background: rgba(124, 179, 255, 0.14);
+      color: var(--text);
+      border: 1px solid rgba(124, 179, 255, 0.36);
+      box-shadow: none;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: #04070d;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      gap: 0.9rem;
+    }
+
+    .lb-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .lb-media-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 92vw;
+      max-height: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .lb-media-wrap img,
+    .lb-media-wrap video {
+      max-width: 92vw;
+      max-height: 100%;
+      border-radius: 12px;
+      object-fit: contain;
+      box-shadow: 0 0 22px rgba(124, 179, 255, 0.16);
+    }
+
+    .lb-media-wrap img {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .lb-media-wrap img.loaded {
+      opacity: 1;
+    }
+
+    .lb-bar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      width: min(100%, 440px);
+      margin-top: auto;
+    }
+
+    #lbTitle {
+      display: none;
+    }
+
+    .lb-nav,
+    .lb-dl {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0.58rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .lb-nav {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .lb-dl {
+      background: var(--accent);
+      color: #070b14;
+      font-weight: 600;
+    }
+
+    body.reduce-effects::before,
+    body.reduce-effects #particles,
+    body.reduce-effects .hero::after,
+    body.reduce-effects .thumb-wrap::after {
+      display: none !important;
+    }
+
+    body.reduce-effects *,
+    body.reduce-effects *::before,
+    body.reduce-effects *::after {
+      animation: none !important;
+      transition: none !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      filter: none !important;
+    }
+
+    body.reduce-effects .navbar {
+      background: var(--bg);
+    }
+
+    body.reduce-effects .card,
+    body.reduce-effects .lang-menu {
+      background: var(--card);
+    }
+
+    body.reduce-effects .hero-video {
+      opacity: 1;
+    }
+
+    body.reduce-effects .hero {
+      background: var(--card);
+    }
+
+    body.reduce-effects .thumb-wrap {
+      background: #0a0f1c;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="particles"></canvas>
+
+  <header class="navbar" id="mainNavbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo" id="homeLogo">
+        <svg class="cam-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        Viren <span>Gallery</span>
+      </a>
+
+      <div class="nav-actions">
+        <button class="nav-icon-btn" id="settingsBtn" type="button" aria-label="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <div class="lang-dropdown" id="langDropdown">
+          <button class="nav-icon-btn" id="langBtn" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </button>
+          <div class="lang-menu" id="langMenu" role="menu" hidden>
+            <button class="lang-option active" type="button" role="menuitem" data-lang="en"><span>English</span><span class="lang-code">EN</span></button>
+            <button class="lang-option" type="button" role="menuitem" data-lang="zh"><span>简体中文</span><span class="lang-code">ZH</span></button>
+            <button class="lang-option" type="button" role="menuitem" data-lang="ja"><span>日本語</span><span class="lang-code">JP</span></button>
+            <button class="lang-option" type="button" role="menuitem" data-lang="ko"><span>한국어</span><span class="lang-code">KO</span></button>
+            <button class="lang-option" type="button" role="menuitem" data-lang="id"><span>Indonesia</span><span class="lang-code">ID</span></button>
+            <button class="lang-option" type="button" role="menuitem" data-lang="vi"><span>Tiếng Việt</span><span class="lang-code">VI</span></button>
+            <button class="lang-option" type="button" role="menuitem" data-lang="th"><span>ไทย</span><span class="lang-code">TH</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="heroSection">
+      <button class="hero-shiny-btn" id="shinyBtn" type="button" aria-label="Shiny" hidden disabled aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"></path>
+          <path d="M19 3v3"></path>
+          <path d="M17.5 4.5h3"></path>
+        </svg>
+      </button>
+      <video class="hero-video" id="heroVideo" preload="metadata" loop muted playsinline poster="banner.jpg">
+        <source src="banner.mp4" type="video/mp4" />
+      </video>
+      <div class="hero-content">
+        <h1 class="hero-title">Viren<br><span>Gallery</span></h1>
+        <p id="heroSub">Find your favorites.</p>
+        <a href="#galeri" class="hero-btn" id="heroBtn">View Collections →</a>
+      </div>
+    </section>
+
+    <form class="search-bar" id="searchBar" action="." role="search">
+      <input
+        type="search"
+        class="search-input"
+        id="searchInput"
+        placeholder="Search collections..."
+        autocomplete="off"
+        enterkeyhint="search"
+        aria-label="Search collections"
+      />
+      <span class="search-icon" id="searchIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <button type="button" class="search-clear" id="searchClearBtn" hidden aria-label="Clear search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </form>
+
+    <div class="section-head" id="galeri">
+      <div class="section-left">
+        <button class="back-btn" id="backBtn" hidden>← Back</button>
+        <h2 id="sectionTitle"></h2>
+      </div>
+      <span class="count-badge" id="countBadge">0 collections</span>
+    </div>
+
+    <div class="collection-meta" id="collectionMeta" hidden>
+      <span class="cosplayer-tag" id="cosplayerTag"></span>
+      <span class="source-tag" id="sourceTag"></span>
+    </div>
+
+    <button class="download-all-btn" id="downloadAllBtn" type="button" hidden>↓ Download All (.ZIP)</button>
+
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <div class="fast-scroll-track" id="fastScrollTrack" aria-hidden="true">
+    <div class="fast-scroll-thumb" id="fastScrollThumb"></div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="socials">
+        <a href="https://instagram.com/username" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">TikTok</a>
+      </div>
+      <p class="footer-notice" id="footerNotice"></p>
+      <p>&copy; 2026 Viren Gallery</p>
+    </div>
+  </footer>
+
+  <!-- Modal Notice -->
+  <div class="modal-backdrop" id="noticeModal" hidden role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="M12 8v4"></path>
+          <path d="M12 16h.01"></path>
+        </svg>
+      </div>
+      <h3 class="modal-title" id="noticeTitle">Notice</h3>
+      <div class="modal-body">
+        <div id="noticeMain"></div>
+        <div class="modal-contact-box" id="noticeContact"></div>
+      </div>
+      <button class="modal-btn" id="noticeCloseBtn" type="button">Understood</button>
+    </div>
+  </div>
+
+  <!-- Modal Settings -->
+  <div class="modal-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </div>
+      <h3 class="modal-title" id="settingsModalTitle">Settings</h3>
+      <div class="modal-body">
+        <label class="setting-row" for="reduceEffectsToggle">
+          <span class="setting-info">
+            <span class="setting-label" id="reduceEffectsLabel">Reduce Effects</span>
+            <span class="setting-desc" id="reduceEffectsDesc">Disable neon glow, particles, and banner animation for smoother performance.</span>
+          </span>
+          <span class="toggle-switch">
+            <input type="checkbox" id="reduceEffectsToggle" />
+            <span class="toggle-slider"></span>
+          </span>
+        </label>
+      </div>
+      <button class="modal-btn" id="settingsCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- Modal Shiny (Horizontal Slot Reel Gacha - Temporarily Disabled) -->
+  <div class="modal-backdrop" id="shinyModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="shinyModalTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"></path>
+          <path d="M19 3v3"></path>
+          <path d="M17.5 4.5h3"></path>
+        </svg>
+      </div>
+      <h3 class="modal-title" id="shinyModalTitle">Shiny Slot Reel</h3>
+      <span class="shiny-pill" id="shinyStatus">Ready</span>
+
+      <div class="gacha-stage" aria-live="off">
+        <div class="gacha-pointer" aria-hidden="true"></div>
+        <div class="gacha-track" id="gachaTrack"></div>
+      </div>
+
+      <div class="gacha-result" id="gachaResult">
+        <div class="gacha-result-title" id="gachaResultTitle">Press Spin to roll a collection.</div>
+        <div class="gacha-result-sub" id="gachaResultSub"></div>
+      </div>
+
+      <div class="gacha-actions">
+        <button class="modal-btn" id="gachaSpinBtn" type="button" disabled>Spin</button>
+        <button class="modal-btn secondary" id="gachaOpenBtn" type="button" disabled>Open Collection →</button>
+      </div>
+      <button class="modal-btn secondary" id="shinyCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-close" id="lbClose" aria-label="Close">&times;</button>
+    <div class="lb-media-wrap" id="lbMediaWrap"></div>
+    <div class="lb-bar">
+      <span id="lbTitle"></span>
+      <button class="lb-nav" id="lbPrev" type="button">← Prev</button>
+      <a class="lb-dl" id="lbDownload" download>↓ Download</a>
+      <button class="lb-nav" id="lbNext" type="button">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    const GACHA_ENABLED = false;
+    const R2_BASE = '';
+
+    const i18n = {
+      en: {
+        heroSub: 'Find your favorites.',
+        heroBtn: 'View Collections →',
+        searchPlaceholder: 'Search collections...',
+        noResults: 'No matching collections found.',
+        album: 'Collections',
+        back: '← Back',
+        openFolder: 'Open Collection →',
+        download: '↓ Download',
+        downloadAll: '↓ Download All (.ZIP)',
+        packingZip: 'Packing ZIP',
+        downloadingAll: 'Downloading',
+        folderUnit: 'collection',
+        foldersUnit: 'collections',
+        fileUnit: 'file',
+        filesUnit: 'files',
+        photoLabel: 'Photo',
+        videoLabel: 'Video',
+        prev: '← Prev',
+        next: 'Next →',
+        nameLabel: 'Name',
+        sourceLabel: 'Source',
+        imageFailed: 'Image failed to load',
+        retry: 'Retry',
+        noticeTitle: 'Notice',
+        noticeMain: '<p>Content is displayed for appreciation and informational purposes, sourced from various platforms such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and other platforms.</p><p style="margin-top: 0.7rem;">Copyright for each content remains owned by its original owner.</p>',
+        noticeContact: 'If you are the content owner and wish to request removal or submit an objection, please contact us via TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeFooter: 'Notice: Content is displayed for appreciation and informational purposes, sourced from various platforms such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and other platforms. Copyright for each content remains owned by its original owner. If you are the content owner and wish to request removal or submit an objection, please contact us via TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeBtn: 'Understood',
+        settingsTitle: 'Settings',
+        reduceEffectsLabel: 'Reduce Effects',
+        reduceEffectsDesc: 'Disable neon glow, particles, and banner animation for smoother performance.',
+        settingsClose: 'Close',
+        shinyModalTitle: 'Shiny Slot Reel',
+        shinyStatusReady: 'Ready',
+        shinyStatusSpinning: 'Spinning...',
+        shinyStatusResult: 'Picked',
+        gachaPrompt: 'Press Spin to roll a collection.',
+        gachaSpin: 'Spin',
+        gachaOpen: 'Open Collection →',
+        shinyClose: 'Close'
+      },
+      zh: {
+        heroSub: '找到你的最爱。',
+        heroBtn: '查看合集 →',
+        searchPlaceholder: '搜索合集...',
+        noResults: '未找到匹配的合集。',
+        album: '合集',
+        back: '← 返回',
+        openFolder: '打开合集 →',
+        download: '↓ 下载',
+        downloadAll: '↓ 全部下载 (.ZIP)',
+        packingZip: '正在打包 ZIP',
+        downloadingAll: '正在下载',
+        folderUnit: '个合集',
+        foldersUnit: '个合集',
+        fileUnit: '个文件',
+        filesUnit: '个文件',
+        photoLabel: '图片',
+        videoLabel: '视频',
+        prev: '← 上一张',
+        next: '下一张 →',
+        nameLabel: '名称',
+        sourceLabel: '来源',
+        imageFailed: '图片加载失败',
+        retry: '重试',
+        noticeTitle: '声明',
+        noticeMain: '<p>本网站内容仅供欣赏与信息分享，来源包括抖音、微博、小红书、Instagram、TikTok、X 等平台。</p><p style="margin-top: 0.7rem;">每项内容的版权仍归原作者所有。</p>',
+        noticeContact: '如您是内容版权所有者并希望删除或提出异议，请通过 TikTok 联系我们 <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeFooter: '声明：本网站内容仅供欣赏与信息分享，来源包括抖音、微博、小红书、Instagram、TikTok、X 等平台。每项内容的版权仍归原作者所有。如您是内容版权所有者并希望删除或提出异议，请通过 TikTok 联系我们 <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeBtn: '我已了解',
+        settingsTitle: '设置',
+        reduceEffectsLabel: '减少特效',
+        reduceEffectsDesc: '关闭霓虹光晕、粒子和横幅动画，以获得更流畅的体验。',
+        settingsClose: '关闭',
+        shinyModalTitle: 'Shiny 横向抽奖机',
+        shinyStatusReady: '准备就绪',
+        shinyStatusSpinning: '转动中...',
+        shinyStatusResult: '已抽中',
+        gachaPrompt: '点击开始抽取随机合集。',
+        gachaSpin: '开始抽取',
+        gachaOpen: '打开合集 →',
+        shinyClose: '关闭'
+      },
+      ja: {
+        heroSub: 'お気に入りを見つけよう。',
+        heroBtn: 'コレクションを見る →',
+        searchPlaceholder: 'コレクションを検索...',
+        noResults: '一致するコレクションが見つかりません。',
+        album: 'コレクション',
+        back: '← 戻る',
+        openFolder: 'コレクションを開く →',
+        download: '↓ ダウンロード',
+        downloadAll: '↓ 一括ダウンロード (.ZIP)',
+        packingZip: 'ZIPを作成中',
+        downloadingAll: 'ダウンロード中',
+        folderUnit: '件',
+        foldersUnit: '件',
+        fileUnit: 'ファイル',
+        filesUnit: 'ファイル',
+        photoLabel: '写真',
+        videoLabel: '動画',
+        prev: '← 前へ',
+        next: '次へ →',
+        nameLabel: '名前',
+        sourceLabel: '出典',
+        imageFailed: '画像を読み込めませんでした',
+        retry: '再試行',
+        noticeTitle: 'お知らせ',
+        noticeMain: '<p>当サイトのコンテンツは鑑賞および情報共有を目的として掲載されており、Douyin、Weibo、Xiaohongshu、Instagram、TikTok、X などの各プラットフォームを情報源としています。</p><p style="margin-top: 0.7rem;">各コンテンツの著作権は元の権利者に帰属します。</p>',
+        noticeContact: '権利者様で削除や異議申し立てをご希望の場合は、TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a> までご連絡ください。',
+        noticeFooter: 'お知らせ：当サイトのコンテンツは鑑賞および情報共有を目的として掲載されており、Douyin、Weibo、Xiaohongshu、Instagram、TikTok、X などの各プラットフォームを情報源としています。各コンテンツの著作権は元の権利者に帰属します。削除や異議申し立てをご希望の場合は、TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a> までご連絡ください。',
+        noticeBtn: '了解しました',
+        settingsTitle: '設定',
+        reduceEffectsLabel: 'エフェクトを減らす',
+        reduceEffectsDesc: '動作を軽くするため、ネオン発光・パーティクル・バナーアニメーションを無効にします。',
+        settingsClose: '閉じる',
+        shinyModalTitle: 'Shiny スロットリール',
+        shinyStatusReady: '待機中',
+        shinyStatusSpinning: '回転中...',
+        shinyStatusResult: '当選',
+        gachaPrompt: 'スピンを押してランダムに抽選。',
+        gachaSpin: 'スピン',
+        gachaOpen: 'コレクションを開く →',
+        shinyClose: '閉じる'
+      },
+      ko: {
+        heroSub: '최애 컬렉션을 찾아보세요.',
+        heroBtn: '컬렉션 보기 →',
+        searchPlaceholder: '컬렉션 검색...',
+        noResults: '일치하는 컬렉션이 없습니다.',
+        album: '컬렉션',
+        back: '← 뒤로',
+        openFolder: '컬렉션 열기 →',
+        download: '↓ 다운로드',
+        downloadAll: '↓ 전체 다운로드 (.ZIP)',
+        packingZip: 'ZIP 압축 중',
+        downloadingAll: '다운로드 중',
+        folderUnit: '개',
+        foldersUnit: '개',
+        fileUnit: '파일',
+        filesUnit: '파일',
+        photoLabel: '사진',
+        videoLabel: '영상',
+        prev: '← 이전',
+        next: '다음 →',
+        nameLabel: '이름',
+        sourceLabel: '출처',
+        imageFailed: '이미지를 불러올 수 없습니다',
+        retry: '다시 시도',
+        noticeTitle: '안내',
+        noticeMain: '<p>본 콘텐츠는 감상 및 정보 공유 목적으로 게시되며 Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X 등 다양한 플랫폼에서 출처를 얻었습니다.</p><p style="margin-top: 0.7rem;">각 콘텐츠의 저작권은 원저작자에게 있습니다.</p>',
+        noticeContact: '저작권자로서 삭제 요청이나 이의 제기를 원하시면 TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a> 로 문의해 주세요.',
+        noticeFooter: '안내: 본 콘텐츠는 감상 및 정보 공유 목적으로 게시되며 Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X 등 다양한 플랫폼에서 출처를 얻었습니다. 각 콘텐츠의 저작권은 원저작자에게 있습니다. 삭제 요청이나 이의 제기는 TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a> 로 문의해 주세요.',
+        noticeBtn: '확인',
+        settingsTitle: '설정',
+        reduceEffectsLabel: '효과 줄이기',
+        reduceEffectsDesc: '더 부드러운 성능을 위해 네온 빛, 파티클, 배너 애니메이션을 끕니다.',
+        settingsClose: '닫기',
+        shinyModalTitle: 'Shiny 슬롯 릴',
+        shinyStatusReady: '대기 중',
+        shinyStatusSpinning: '회전 중...',
+        shinyStatusResult: '당첨',
+        gachaPrompt: '스핀을 눌러 컬렉션을 뽑아보세요.',
+        gachaSpin: '스핀',
+        gachaOpen: '컬렉션 열기 →',
+        shinyClose: '닫기'
+      },
+      id: {
+        heroSub: 'Temukan favoritmu.',
+        heroBtn: 'Lihat Koleksi →',
+        searchPlaceholder: 'Cari koleksi...',
+        noResults: 'Koleksi tidak ditemukan.',
+        album: 'Koleksi',
+        back: '← Kembali',
+        openFolder: 'Buka Koleksi →',
+        download: '↓ Unduh',
+        downloadAll: '↓ Unduh Semua (.ZIP)',
+        packingZip: 'Menyiapkan ZIP',
+        downloadingAll: 'Mengunduh',
+        folderUnit: 'koleksi',
+        foldersUnit: 'koleksi',
+        fileUnit: 'file',
+        filesUnit: 'file',
+        photoLabel: 'Foto',
+        videoLabel: 'Video',
+        prev: '← Sebelumnya',
+        next: 'Berikutnya →',
+        nameLabel: 'Nama',
+        sourceLabel: 'Sumber',
+        imageFailed: 'Gambar gagal dimuat',
+        retry: 'Coba lagi',
+        noticeTitle: 'Pemberitahuan',
+        noticeMain: '<p>Konten ditampilkan untuk tujuan apresiasi dan informasi, yang bersumber dari berbagai platform seperti Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan platform lainnya.</p><p style="margin-top: 0.7rem;">Hak cipta atas setiap konten tetap dimiliki oleh pemilik aslinya.</p>',
+        noticeContact: 'Jika Anda merupakan pemilik konten dan ingin mengajukan penghapusan atau menyampaikan keberatan, silakan hubungi kami melalui TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeFooter: 'Pemberitahuan: Konten ditampilkan untuk tujuan apresiasi dan informasi, yang bersumber dari berbagai platform seperti Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan platform lainnya. Hak cipta atas setiap konten tetap dimiliki oleh pemilik aslinya. Jika Anda merupakan pemilik konten dan ingin mengajukan penghapusan atau menyampaikan keberatan, silakan hubungi kami melalui TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeBtn: 'Mengerti',
+        settingsTitle: 'Pengaturan',
+        reduceEffectsLabel: 'Kurangi Efek',
+        reduceEffectsDesc: 'Matikan neon, partikel, dan animasi banner agar lebih ringan dan tidak lag.',
+        settingsClose: 'Tutup',
+        shinyModalTitle: 'Shiny Slot Reel',
+        shinyStatusReady: 'Siap',
+        shinyStatusSpinning: 'Memutar...',
+        shinyStatusResult: 'Terpilih',
+        gachaPrompt: 'Tekan Spin untuk mengacak koleksi.',
+        gachaSpin: 'Spin',
+        gachaOpen: 'Buka Koleksi →',
+        shinyClose: 'Tutup'
+      },
+      vi: {
+        heroSub: 'Tìm bộ yêu thích.',
+        heroBtn: 'Xem Bộ Sưu Tập →',
+        searchPlaceholder: 'Tìm kiếm bộ sưu tập...',
+        noResults: 'Không tìm thấy bộ sưu tập nào.',
+        album: 'Bộ Sưu Tập',
+        back: '← Quay lại',
+        openFolder: 'Mở Bộ Sưu Tập →',
+        download: '↓ Tải xuống',
+        downloadAll: '↓ Tải Tất Cả (.ZIP)',
+        packingZip: 'Đang nén ZIP',
+        downloadingAll: 'Đang tải',
+        folderUnit: 'bộ',
+        foldersUnit: 'bộ',
+        fileUnit: 'tệp',
+        filesUnit: 'tệp',
+        photoLabel: 'Ảnh',
+        videoLabel: 'Video',
+        prev: '← Trước',
+        next: 'Tiếp →',
+        nameLabel: 'Tên',
+        sourceLabel: 'Nguồn',
+        imageFailed: 'Không thể tải ảnh',
+        retry: 'Thử lại',
+        noticeTitle: 'Thông báo',
+        noticeMain: '<p>Nội dung được hiển thị nhằm mục đích thưởng thức và thông tin, lấy nguồn từ các nền tảng như Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X và các nền tảng khác.</p><p style="margin-top: 0.7rem;">Bản quyền của từng nội dung vẫn thuộc về chủ sở hữu ban đầu.</p>',
+        noticeContact: 'Nếu bạn là chủ sở hữu nội dung và muốn yêu cầu gỡ bỏ hoặc phản đối, vui lòng liên hệ qua TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeFooter: 'Thông báo: Nội dung được hiển thị nhằm mục đích thưởng thức và thông tin, lấy nguồn từ các nền tảng như Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X và các nền tảng khác. Bản quyền của từng nội dung vẫn thuộc về chủ sở hữu ban đầu. Nếu bạn là chủ sở hữu nội dung và muốn yêu cầu gỡ bỏ hoặc phản đối, vui lòng liên hệ qua TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeBtn: 'Đã hiểu',
+        settingsTitle: 'Cài đặt',
+        reduceEffectsLabel: 'Giảm hiệu ứng',
+        reduceEffectsDesc: 'Tắt ánh sáng neon, hạt và hoạt ảnh banner để chạy mượt hơn.',
+        settingsClose: 'Đóng',
+        shinyModalTitle: 'Shiny Slot Reel',
+        shinyStatusReady: 'Sẵn sàng',
+        shinyStatusSpinning: 'Đang quay...',
+        shinyStatusResult: 'Đã chọn',
+        gachaPrompt: 'Nhấn Spin để quay ngẫu nhiên bộ sưu tập.',
+        gachaSpin: 'Spin',
+        gachaOpen: 'Mở Bộ Sưu Tập →',
+        shinyClose: 'Đóng'
+      },
+      th: {
+        heroSub: 'ค้นหารายการโปรด',
+        heroBtn: 'ดูคอลเลกชัน →',
+        searchPlaceholder: 'ค้นหาคอลเลกชัน...',
+        noResults: 'ไม่พบคอลเลกชันที่ตรงกัน',
+        album: 'คอลเลกชัน',
+        back: '← กลับ',
+        openFolder: 'เปิดคอลเลกชัน →',
+        download: '↓ ดาวน์โหลด',
+        downloadAll: '↓ ดาวน์โหลดทั้งหมด (.ZIP)',
+        packingZip: 'กำลังสร้างไฟล์ ZIP',
+        downloadingAll: 'กำลังดาวน์โหลด',
+        folderUnit: 'คอลเลกชัน',
+        foldersUnit: 'คอลเลกชัน',
+        fileUnit: 'ไฟล์',
+        filesUnit: 'ไฟล์',
+        photoLabel: 'รูปภาพ',
+        videoLabel: 'วิดีโอ',
+        prev: '← ก่อนหน้า',
+        next: 'ถัดไป →',
+        nameLabel: 'ชื่อ',
+        sourceLabel: 'แหล่งที่มา',
+        imageFailed: 'โหลดรูปภาพไม่สำเร็จ',
+        retry: 'ลองใหม่',
+        noticeTitle: 'ประกาศ',
+        noticeMain: '<p>เนื้อหาแสดงเพื่อความชื่นชมและให้ข้อมูล โดยมีแหล่งที่มาจากแพลตฟอร์มต่าง ๆ เช่น Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X และแพลตฟอร์มอื่น ๆ</p><p style="margin-top: 0.7rem;">ลิขสิทธิ์ของเนื้อหาแต่ละรายการยังคงเป็นของเจ้าของเดิม</p>',
+        noticeContact: 'หากคุณเป็นเจ้าของเนื้อหาและต้องการขอลบหรือแจ้งคัดค้าน โปรดติดต่อเราผ่าน TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeFooter: 'ประกาศ: เนื้อหาแสดงเพื่อความชื่นชมและให้ข้อมูล โดยมีแหล่งที่มาจากแพลตฟอร์มต่าง ๆ เช่น Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X และแพลตฟอร์มอื่น ๆ ลิขสิทธิ์ของเนื้อหาแต่ละรายการยังคงเป็นของเจ้าของเดิม หากคุณเป็นเจ้าของเนื้อหาและต้องการขอลบหรือแจ้งคัดค้าน โปรดติดต่อเราผ่าน TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeBtn: 'เข้าใจแล้ว',
+        settingsTitle: 'การตั้งค่า',
+        reduceEffectsLabel: 'ลดเอฟเฟกต์',
+        reduceEffectsDesc: 'ปิดแสงนีออน อนุภาค และแอนิเมชันแบนเนอร์เพื่อให้ทำงานลื่นขึ้น',
+        settingsClose: 'ปิด',
+        shinyModalTitle: 'Shiny Slot Reel',
+        shinyStatusReady: 'พร้อม',
+        shinyStatusSpinning: 'กำลังหมุน...',
+        shinyStatusResult: 'สุ่มได้',
+        gachaPrompt: 'กด Spin เพื่อสุ่มคอลเลกชัน',
+        gachaSpin: 'Spin',
+        gachaOpen: 'เปิดคอลเลกชัน →',
+        shinyClose: 'ปิด'
+      }
+    };
+
+    const storedLang = localStorage.getItem('viren_lang');
+    let currentLang = (storedLang && i18n[storedLang]) ? storedLang : 'en';
+    if (!storedLang) {
+      localStorage.setItem('viren_lang', 'en');
+    }
+    let reduceEffects = localStorage.getItem('viren_reduce_effects') === '1';
+
+    const camSvgSmall = `
+      <svg class="cam-icon small" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+        <circle cx="12" cy="13" r="4"></circle>
+      </svg>`;
+
+    let folders = [];
+
+    const mainNavbar = document.getElementById('mainNavbar');
+    const heroSection = document.getElementById('heroSection');
+    const heroVideo = document.getElementById('heroVideo');
+    const searchBar = document.getElementById('searchBar');
+    const searchInput = document.getElementById('searchInput');
+    const searchIcon = document.getElementById('searchIcon');
+    const searchClearBtn = document.getElementById('searchClearBtn');
+    const grid = document.getElementById('grid');
+    const backBtn = document.getElementById('backBtn');
+    const sectionTitle = document.getElementById('sectionTitle');
+    const countBadge = document.getElementById('countBadge');
+    const collectionMeta = document.getElementById('collectionMeta');
+    const cosplayerTag = document.getElementById('cosplayerTag');
+    const sourceTag = document.getElementById('sourceTag');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+    const homeLogo = document.getElementById('homeLogo');
+    const heroSub = document.getElementById('heroSub');
+    const heroBtn = document.getElementById('heroBtn');
+    const langDropdown = document.getElementById('langDropdown');
+    const langBtn = document.getElementById('langBtn');
+    const langMenu = document.getElementById('langMenu');
+    const langOptions = langMenu.querySelectorAll('.lang-option');
+    const footerNotice = document.getElementById('footerNotice');
+
+    const noticeModal = document.getElementById('noticeModal');
+    const noticeTitle = document.getElementById('noticeTitle');
+    const noticeMain = document.getElementById('noticeMain');
+    const noticeContact = document.getElementById('noticeContact');
+    const noticeCloseBtn = document.getElementById('noticeCloseBtn');
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsModalTitle = document.getElementById('settingsModalTitle');
+    const reduceEffectsToggle = document.getElementById('reduceEffectsToggle');
+    const reduceEffectsLabel = document.getElementById('reduceEffectsLabel');
+    const reduceEffectsDesc = document.getElementById('reduceEffectsDesc');
+    const settingsCloseBtn = document.getElementById('settingsCloseBtn');
+
+    const shinyBtn = document.getElementById('shinyBtn');
+    const shinyModal = document.getElementById('shinyModal');
+    const shinyModalTitle = document.getElementById('shinyModalTitle');
+    const shinyStatus = document.getElementById('shinyStatus');
+    const gachaTrack = document.getElementById('gachaTrack');
+    const gachaResultTitle = document.getElementById('gachaResultTitle');
+    const gachaResultSub = document.getElementById('gachaResultSub');
+    const gachaSpinBtn = document.getElementById('gachaSpinBtn');
+    const gachaOpenBtn = document.getElementById('gachaOpenBtn');
+    const shinyCloseBtn = document.getElementById('shinyCloseBtn');
+
+    const lightbox = document.getElementById('lightbox');
+    const lbMediaWrap = document.getElementById('lbMediaWrap');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbDownload = document.getElementById('lbDownload');
+    const lbClose = document.getElementById('lbClose');
+    const lbPrev = document.getElementById('lbPrev');
+    const lbNext = document.getElementById('lbNext');
+
+    const fsTrack = document.getElementById('fastScrollTrack');
+    const fsThumb = document.getElementById('fastScrollThumb');
+    let fsDragging = false;
+    let fsHideTimer = null;
+
+    let currentFolderIndex = null;
+    let currentIndex = 0;
+    let isDownloadingAll = false;
+    let searchQuery = '';
+
+    let gachaSpinning = false;
+    let gachaPickedIndex = null;
+    let gachaStatusKey = 'shinyStatusReady';
+    let gachaRafId = null;
+
+    const pCanvas = document.getElementById('particles');
+    const pCtx = pCanvas.getContext('2d');
+    let pWidth = 0;
+    let pHeight = 0;
+    let lastWindowWidth = window.innerWidth;
+    let particles = [];
+    let particlesRafId = null;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function syncBodyPaddingForNavbar() {
+      if (!mainNavbar) return;
+      const h = Math.ceil(mainNavbar.getBoundingClientRect().height);
+      if (h > 0) {
+        document.body.style.paddingTop = `${h}px`;
+      }
+    }
+
+    function attachSmoothImageLoad(img, wrap, rawSrc = '') {
+      const reveal = () => {
+        img.classList.add('loaded');
+        if (wrap) {
+          wrap.classList.remove('error');
+          wrap.classList.add('loaded');
+          const errBox = wrap.querySelector('.thumb-error-msg');
+          if (errBox) errBox.remove();
+        }
+      };
+
+      const handleError = () => {
+        if (!wrap) return;
+        const t = i18n[currentLang] || i18n.en;
+        wrap.classList.add('loaded', 'error');
+        if (!wrap.querySelector('.thumb-error-msg')) {
+          const errBox = document.createElement('div');
+          errBox.className = 'thumb-error-msg';
+          errBox.innerHTML = `
+            <span>${escapeHtml(t.imageFailed)}</span>
+            <small>${escapeHtml(rawSrc)}</small>
+            <button type="button" class="thumb-retry-btn">${escapeHtml(t.retry)}</button>
+          `;
+          errBox.addEventListener('click', (e) => e.stopPropagation());
+          errBox.querySelector('.thumb-retry-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            errBox.remove();
+            wrap.classList.remove('error');
+            img.classList.remove('loaded');
+            const sep = img.src.includes('?') ? '&' : '?';
+            img.src = `${mediaUrl(rawSrc)}${sep}t=${Date.now()}`;
+          });
+          wrap.appendChild(errBox);
+        }
+      };
+
+      if (img.complete) {
+        if (img.naturalWidth > 0) reveal();
+        else handleError();
+      } else {
+        img.addEventListener('load', reveal, { once: true });
+        img.addEventListener('error', handleError, { once: true });
+      }
+    }
+
+    function initParticles() {
+      pWidth = pCanvas.width = window.innerWidth;
+      pHeight = pCanvas.height = window.innerHeight;
+      const count = Math.min(45, Math.floor((pWidth * pHeight) / 20000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * pWidth,
+        y: Math.random() * pHeight,
+        r: Math.random() * 1.6 + 0.6,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -Math.random() * 0.3 - 0.08,
+        alpha: Math.random() * 0.42 + 0.14
+      }));
+    }
+
+    function drawParticles() {
+      if (reduceEffects) {
+        particlesRafId = null;
+        pCtx.clearRect(0, 0, pWidth, pHeight);
+        return;
+      }
+      pCtx.clearRect(0, 0, pWidth, pHeight);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) {
+          p.y = pHeight + 10;
+          p.x = Math.random() * pWidth;
+        }
+        if (p.x < -10) p.x = pWidth + 10;
+        if (p.x > pWidth + 10) p.x = -10;
+
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(140, 194, 255, ${p.alpha})`;
+        pCtx.fill();
+      }
+      particlesRafId = requestAnimationFrame(drawParticles);
+    }
+
+    function freezeHeroFrame() {
+      if (!heroVideo) return;
+      heroVideo.pause();
+      if (heroVideo.readyState >= 2) {
+        if (heroVideo.currentTime === 0) {
+          heroVideo.currentTime = 0.01;
+        }
+      } else {
+        const onLoaded = () => {
+          heroVideo.removeEventListener('loadeddata', onLoaded);
+          if (reduceEffects) {
+            heroVideo.currentTime = 0.01;
+            heroVideo.pause();
+          }
+        };
+        heroVideo.addEventListener('loadeddata', onLoaded);
+        heroVideo.load();
+      }
+    }
+
+    function applyReduceEffects(enabled) {
+      reduceEffects = enabled;
+      document.body.classList.toggle('reduce-effects', enabled);
+      reduceEffectsToggle.checked = enabled;
+
+      if (enabled) {
+        if (particlesRafId !== null) {
+          cancelAnimationFrame(particlesRafId);
+          particlesRafId = null;
+        }
+        pCtx.clearRect(0, 0, pWidth || window.innerWidth, pHeight || window.innerHeight);
+        freezeHeroFrame();
+      } else {
+        if (heroVideo && typeof heroVideo.play === 'function') {
+          heroVideo.play().catch(() => {});
+        }
+        if (particlesRafId === null) {
+          initParticles();
+          drawParticles();
+        }
+      }
+    }
+
+    reduceEffectsToggle.addEventListener('change', () => {
+      const enabled = reduceEffectsToggle.checked;
+      localStorage.setItem('viren_reduce_effects', enabled ? '1' : '0');
+      applyReduceEffects(enabled);
+    });
+
+    function syncSearchIcons() {
+      const hasText = searchInput.value.length > 0;
+      searchIcon.hidden = hasText;
+      searchClearBtn.hidden = !hasText;
+    }
+
+    function commitMobileSearch() {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      syncSearchIcons();
+      if (currentFolderIndex === null) {
+        renderFolders();
+      }
+      searchInput.blur();
+      if (searchQuery) {
+        document.getElementById('galeri').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    searchBar.addEventListener('submit', (e) => {
+      e.preventDefault();
+      commitMobileSearch();
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        commitMobileSearch();
+      }
+    });
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      syncSearchIcons();
+      if (currentFolderIndex === null) {
+        renderFolders();
+      }
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      syncSearchIcons();
+      searchInput.focus();
+      if (currentFolderIndex === null) {
+        renderFolders();
+      }
+    });
+
+    function safeExternalUrl(url) {
+      if (!url) return '';
+      try {
+        const parsed = new URL(url);
+        return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function syncFastScroll() {
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - window.innerHeight;
+      const trackRect = fsTrack.getBoundingClientRect();
+      const usable = Math.max(1, trackRect.height - fsThumb.offsetHeight);
+
+      if (maxScroll <= window.innerHeight * 0.25 || trackRect.height <= 0) {
+        clearTimeout(fsHideTimer);
+        fsTrack.classList.remove('visible');
+        return;
+      }
+
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      fsThumb.style.transform = `translate3d(0, ${ratio * usable}px, 0)`;
+      fsTrack.classList.add('visible');
+
+      clearTimeout(fsHideTimer);
+      if (!fsDragging) {
+        fsHideTimer = setTimeout(() => {
+          fsTrack.classList.remove('visible');
+        }, 1200);
+      }
+    }
+
+    function scrollFromClientY(clientY) {
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - window.innerHeight;
+      const trackRect = fsTrack.getBoundingClientRect();
+      const half = fsThumb.offsetHeight / 2;
+      const usable = Math.max(1, trackRect.height - fsThumb.offsetHeight);
+      const pos = Math.min(usable, Math.max(0, clientY - trackRect.top - half));
+      window.scrollTo({ top: (pos / usable) * maxScroll, behavior: 'auto' });
+    }
+
+    fsThumb.addEventListener('pointerdown', (e) => {
+      fsDragging = true;
+      fsThumb.setPointerCapture(e.pointerId);
+      fsTrack.classList.add('dragging');
+      clearTimeout(fsHideTimer);
+      scrollFromClientY(e.clientY);
+    });
+
+    fsThumb.addEventListener('pointermove', (e) => {
+      if (!fsDragging) return;
+      scrollFromClientY(e.clientY);
+    });
+
+    function stopFastScrollDrag() {
+      if (!fsDragging) return;
+      fsDragging = false;
+      fsTrack.classList.remove('dragging');
+      syncFastScroll();
+    }
+
+    fsThumb.addEventListener('pointerup', stopFastScrollDrag);
+    fsThumb.addEventListener('pointercancel', stopFastScrollDrag);
+    window.addEventListener('scroll', syncFastScroll, { passive: true });
+
+    function closeLangMenu() {
+      langMenu.hidden = true;
+      langBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleLangMenu(e) {
+      e.stopPropagation();
+      const willOpen = langMenu.hidden;
+      langMenu.hidden = !willOpen;
+      langBtn.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    langBtn.addEventListener('click', toggleLangMenu);
+
+    langOptions.forEach((opt) => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const lang = opt.getAttribute('data-lang');
+        if (lang && i18n[lang]) {
+          setLanguage(lang);
+        }
+        closeLangMenu();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!langMenu.hidden && !langDropdown.contains(e.target)) {
+        closeLangMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !langMenu.hidden) {
+        closeLangMenu();
+      }
+    });
+
+    function applyStaticText() {
+      const t = i18n[currentLang] || i18n.en;
+      document.documentElement.lang = currentLang;
+      heroSub.textContent = t.heroSub;
+      heroBtn.textContent = t.heroBtn;
+      searchInput.placeholder = t.searchPlaceholder;
+      backBtn.textContent = t.back;
+      if (!isDownloadingAll) {
+        downloadAllBtn.textContent = t.downloadAll;
+      }
+      lbPrev.textContent = t.prev;
+      lbNext.textContent = t.next;
+      lbDownload.textContent = t.download;
+      noticeTitle.textContent = t.noticeTitle;
+      noticeMain.innerHTML = t.noticeMain;
+      noticeContact.innerHTML = t.noticeContact;
+      noticeCloseBtn.textContent = t.noticeBtn;
+      footerNotice.innerHTML = t.noticeFooter;
+      settingsModalTitle.textContent = t.settingsTitle;
+      reduceEffectsLabel.textContent = t.reduceEffectsLabel;
+      reduceEffectsDesc.textContent = t.reduceEffectsDesc;
+      settingsCloseBtn.textContent = t.settingsClose;
+      shinyModalTitle.textContent = t.shinyModalTitle;
+      shinyStatus.textContent = t[gachaStatusKey] || t.shinyStatusReady;
+      gachaSpinBtn.textContent = t.gachaSpin;
+      gachaOpenBtn.textContent = t.gachaOpen;
+      shinyCloseBtn.textContent = t.shinyClose;
+      if (gachaPickedIndex === null && !gachaSpinning) {
+        gachaResultTitle.textContent = t.gachaPrompt;
+      } else if (gachaPickedIndex !== null && folders[gachaPickedIndex]) {
+        const picked = folders[gachaPickedIndex];
+        gachaResultTitle.textContent = picked.title;
+        gachaResultSub.textContent = picked.cosplayer ? `${t.nameLabel}: ${picked.cosplayer}` : '';
+      }
+      langOptions.forEach((opt) => {
+        opt.classList.toggle('active', opt.getAttribute('data-lang') === currentLang);
+      });
+      syncBodyPaddingForNavbar();
+    }
+
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'en';
+      localStorage.setItem('viren_lang', currentLang);
+      applyStaticText();
+      if (currentFolderIndex === null) {
+        renderFolders();
+      } else {
+        renderFolderItems(currentFolderIndex, false);
+      }
+      if (!lightbox.hidden) updateLightbox();
+      if (GACHA_ENABLED && !shinyModal.hidden && !gachaSpinning) renderGachaPreviewReel();
+    }
+
+    if (!sessionStorage.getItem('viren_notice_seen')) {
+      noticeModal.hidden = false;
+    } else {
+      noticeModal.hidden = true;
+    }
+
+    noticeCloseBtn.addEventListener('click', () => {
+      sessionStorage.setItem('viren_notice_seen', '1');
+      noticeModal.hidden = true;
+    });
+
+    function pushNavState(state) {
+      try {
+        history.pushState(state, '');
+      } catch (err) {}
+    }
+
+    function goBackOrClose(expectedView, fallbackFn) {
+      if (history.state && history.state.view === expectedView) {
+        history.back();
+      } else {
+        fallbackFn();
+      }
+    }
+
+    window.addEventListener('popstate', (e) => {
+      const state = e.state;
+      closeLangMenu();
+
+      if (!settingsModal.hidden && (!state || state.view !== 'settings')) {
+        settingsModal.hidden = true;
+      }
+      if (!shinyModal.hidden && (!GACHA_ENABLED || !state || state.view !== 'shiny')) {
+        stopGachaSpin();
+        shinyModal.hidden = true;
+        shinyModal.setAttribute('aria-hidden', 'true');
+      }
+      if (!lightbox.hidden && (!state || state.view !== 'lightbox')) {
+        closeLightboxUI();
+      }
+
+      if (!state || state.view === 'home') {
+        if (currentFolderIndex !== null) {
+          renderFolders();
+        }
+      } else if (state.view === 'folder') {
+        if (typeof state.folderIndex === 'number' && folders[state.folderIndex]) {
+          if (currentFolderIndex !== state.folderIndex) {
+            renderFolderItems(state.folderIndex, false);
+          }
+        }
+      } else if (state.view === 'lightbox') {
+        if (typeof state.folderIndex === 'number' && folders[state.folderIndex]) {
+          if (currentFolderIndex !== state.folderIndex) {
+            renderFolderItems(state.folderIndex, false);
+          }
+          currentIndex = typeof state.index === 'number' ? state.index : 0;
+          updateLightbox();
+          lightbox.hidden = false;
+        }
+      } else if (state.view === 'settings') {
+        settingsModal.hidden = false;
+      } else if (state.view === 'shiny' && GACHA_ENABLED) {
+        shinyModal.hidden = false;
+        shinyModal.removeAttribute('aria-hidden');
+        renderGachaPreviewReel();
+      }
+    });
+
+    settingsBtn.addEventListener('click', () => {
+      closeLangMenu();
+      settingsModal.hidden = false;
+      pushNavState({ view: 'settings' });
+    });
+    settingsCloseBtn.addEventListener('click', () => {
+      goBackOrClose('settings', () => { settingsModal.hidden = true; });
+    });
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) {
+        goBackOrClose('settings', () => { settingsModal.hidden = true; });
+      }
+    });
+
+    function stopGachaSpin() {
+      if (gachaRafId !== null) {
+        cancelAnimationFrame(gachaRafId);
+        gachaRafId = null;
+      }
+      gachaSpinning = false;
+      gachaSpinBtn.disabled = true;
+    }
+
+    function renderGachaPreviewReel() {
+      if (!GACHA_ENABLED || !folders.length) return;
+      const repeatCount = 3;
+      const strip = [];
+      for (let r = 0; r < repeatCount; r++) {
+        for (let i = 0; i < folders.length; i++) {
+          strip.push({ folder: folders[i], index: i });
+        }
+      }
+      gachaTrack.innerHTML = strip.map(({ folder, index }) => {
+        const label = folder.cosplayer || folder.title;
+        return `
+          <div class="gacha-slot" data-folder-index="${index}">
+            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" />
+            <div class="gacha-slot-label">${escapeHtml(label)}</div>
+          </div>
+        `;
+      }).join('');
+      gachaTrack.style.transform = 'translate3d(0, 0, 0)';
+    }
+
+    function spinGachaReel() {
+      if (!GACHA_ENABLED || gachaSpinning || !folders.length) return;
+      const t = i18n[currentLang] || i18n.en;
+      stopGachaSpin();
+
+      gachaSpinning = true;
+      gachaPickedIndex = null;
+      gachaOpenBtn.disabled = true;
+      gachaSpinBtn.disabled = true;
+      gachaStatusKey = 'shinyStatusSpinning';
+      shinyStatus.textContent = t.shinyStatusSpinning;
+      gachaResultSub.textContent = '';
+
+      const targetIndex = Math.floor(Math.random() * folders.length);
+      const loops = reduceEffects ? 1 : 4;
+      const strip = [];
+      for (let l = 0; l < loops; l++) {
+        for (let i = 0; i < folders.length; i++) {
+          strip.push({ folder: folders[i], index: i });
+        }
+      }
+      const winnerSlotPos = strip.length;
+      for (let i = 0; i < folders.length; i++) {
+        strip.push({ folder: folders[i], index: i });
+      }
+
+      gachaTrack.innerHTML = strip.map(({ folder, index }, pos) => {
+        const label = folder.cosplayer || folder.title;
+        return `
+          <div class="gacha-slot${pos === winnerSlotPos + targetIndex ? ' winner-candidate' : ''}" data-folder-index="${index}" data-pos="${pos}">
+            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" />
+            <div class="gacha-slot-label">${escapeHtml(label)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const slotEls = gachaTrack.querySelectorAll('.gacha-slot');
+      const winnerEl = slotEls[winnerSlotPos + targetIndex];
+      const stageWidth = gachaTrack.parentElement.getBoundingClientRect().width;
+      const startX = 0;
+      const targetX = winnerEl
+        ? (stageWidth / 2) - (winnerEl.offsetLeft + winnerEl.offsetWidth / 2)
+        : 0;
+
+      const duration = reduceEffects ? 250 : 2100;
+      const startTime = performance.now();
+
+      function easeOutCubic(x) {
+        return 1 - Math.pow(1 - x, 3);
+      }
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = easeOutCubic(progress);
+        const currentX = startX + (targetX - startX) * eased;
+        gachaTrack.style.transform = `translate3d(${currentX.toFixed(2)}px, 0, 0)`;
+
+        if (progress < 1) {
+          gachaRafId = requestAnimationFrame(tick);
+        } else {
+          gachaRafId = null;
+          gachaSpinning = false;
+          gachaSpinBtn.disabled = !GACHA_ENABLED;
+          gachaPickedIndex = targetIndex;
+          gachaOpenBtn.disabled = false;
+          gachaStatusKey = 'shinyStatusResult';
+          shinyStatus.textContent = t.shinyStatusResult;
+
+          if (winnerEl) {
+            winnerEl.classList.add('winner');
+          }
+          const picked = folders[targetIndex];
+          gachaResultTitle.textContent = picked.title;
+          gachaResultSub.textContent = picked.cosplayer ? `${t.nameLabel}: ${picked.cosplayer}` : '';
+        }
+      }
+
+      gachaRafId = requestAnimationFrame(tick);
+    }
+
+    shinyBtn.addEventListener('click', () => {
+      if (!GACHA_ENABLED) return;
+      closeLangMenu();
+      shinyModal.hidden = false;
+      shinyModal.removeAttribute('aria-hidden');
+      renderGachaPreviewReel();
+      pushNavState({ view: 'shiny' });
+    });
+
+    gachaSpinBtn.addEventListener('click', spinGachaReel);
+
+    gachaOpenBtn.addEventListener('click', () => {
+      if (!GACHA_ENABLED || gachaPickedIndex === null || !folders[gachaPickedIndex]) return;
+      const idx = gachaPickedIndex;
+      stopGachaSpin();
+      shinyModal.hidden = true;
+      shinyModal.setAttribute('aria-hidden', 'true');
+      renderFolderItems(idx);
+      pushNavState({ view: 'folder', folderIndex: idx });
+    });
+
+    shinyCloseBtn.addEventListener('click', () => {
+      stopGachaSpin();
+      goBackOrClose('shiny', () => {
+        shinyModal.hidden = true;
+        shinyModal.setAttribute('aria-hidden', 'true');
+      });
+    });
+
+    shinyModal.addEventListener('click', (e) => {
+      if (e.target === shinyModal) {
+        stopGachaSpin();
+        goBackOrClose('shiny', () => {
+          shinyModal.hidden = true;
+          shinyModal.setAttribute('aria-hidden', 'true');
+        });
+      }
+    });
+
+    function mediaUrl(path) {
+      if (!path) return '';
+      if (/^https?:\/\//i.test(path)) return encodeURI(path);
+      return encodeURI(String(path).replace(/^\/+/, ''));
+    }
+
+    async function downloadFile(url, filename, event) {
+      if (event) event.stopPropagation();
+      const encoded = mediaUrl(url);
+      try {
+        const res = await fetch(encoded);
+        if (!res.ok) throw new Error('fetch failed');
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename || url.split('/').pop();
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      } catch (err) {
+        window.open(encoded, '_blank');
+      }
+    }
+
+    function safeZipName(title) {
+      return (title || 'collection')
+        .replace(/[\\/:*?"<>|]+/g, '-')
+        .trim() + '.zip';
+    }
+
+    async function downloadAllCollection() {
+      if (currentFolderIndex === null || isDownloadingAll) return;
+      const folder = folders[currentFolderIndex];
+      const t = i18n[currentLang] || i18n.en;
+      isDownloadingAll = true;
+      downloadAllBtn.disabled = true;
+
+      if (typeof JSZip === 'undefined') {
+        let okCount = 0;
+        for (let i = 0; i < folder.items.length; i++) {
+          const item = folder.items[i];
+          downloadAllBtn.textContent = `↓ ${t.downloadingAll} (${i + 1}/${folder.items.length})`;
+          try {
+            await downloadFile(item.src, item.src, null);
+            okCount++;
+          } catch (err) {}
+          await new Promise((r) => setTimeout(r, 1100));
+        }
+        isDownloadingAll = false;
+        downloadAllBtn.disabled = false;
+        downloadAllBtn.textContent =
+          okCount < folder.items.length
+            ? `${t.downloadAll} (${okCount}/${folder.items.length})`
+            : t.downloadAll;
+        return;
+      }
+
+      const zip = new JSZip();
+      let addedCount = 0;
+
+      for (let i = 0; i < folder.items.length; i++) {
+        const item = folder.items[i];
+        downloadAllBtn.textContent = `↓ ${t.packingZip} (${i + 1}/${folder.items.length})`;
+        try {
+          const res = await fetch(mediaUrl(item.src));
+          if (!res.ok) throw new Error('fetch failed');
+          const blob = await res.blob();
+          const filename = item.src.split('/').pop() || `file-${i + 1}`;
+          zip.file(filename, blob);
+          addedCount++;
+        } catch (err) {}
+      }
+
+      if (addedCount > 0) {
+        downloadAllBtn.textContent = `↓ ${t.packingZip}...`;
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const zipUrl = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = zipUrl;
+        a.download = safeZipName(folder.title);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(zipUrl), 2000);
+      } else {
+        for (let i = 0; i < folder.items.length; i++) {
+          const item = folder.items[i];
+          await downloadFile(item.src, item.src, null);
+          await new Promise((r) => setTimeout(r, 1100));
+        }
+      }
+
+      isDownloadingAll = false;
+      downloadAllBtn.disabled = false;
+      downloadAllBtn.textContent = t.downloadAll;
+    }
+
+    downloadAllBtn.addEventListener('click', downloadAllCollection);
+
+    function formatItemTitle(item) {
+      const t = i18n[currentLang] || i18n.en;
+      const prefix = item.type === 'video' ? t.videoLabel : t.photoLabel;
+      return `${prefix} ${item.title}`;
+    }
+
+    function renderFolders() {
+      const t = i18n[currentLang] || i18n.en;
+      currentFolderIndex = null;
+      heroSection.hidden = false;
+      searchBar.hidden = false;
+      backBtn.hidden = true;
+      collectionMeta.hidden = true;
+      downloadAllBtn.hidden = true;
+      sectionTitle.innerHTML = `${camSvgSmall} ${t.album}`;
+
+      const filtered = folders
+        .map((folder, idx) => ({ folder, idx }))
+        .filter(({ folder }) => {
+          if (!searchQuery) return true;
+          const haystack = `${folder.title} ${folder.cosplayer || ''} ${folder.source || ''}`.toLowerCase();
+          return haystack.includes(searchQuery);
+        });
+
+      const fUnit = filtered.length === 1 ? t.folderUnit : t.foldersUnit;
+      countBadge.textContent = `${filtered.length} ${fUnit}`;
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">${escapeHtml(t.noResults)}</div>`;
+        requestAnimationFrame(syncFastScroll);
+        return;
+      }
+
+      filtered.forEach(({ folder, idx }) => {
+        const fileUnit = folder.items.length === 1 ? t.fileUnit : t.filesUnit;
+        const nameDisplay = folder.cosplayer
+          ? `${t.nameLabel}: ${escapeHtml(folder.cosplayer)}`
+          : `${folder.items.length} ${fileUnit}`;
+        const sourceLine = folder.source
+          ? `<div class="card-source">${t.sourceLabel}: ${escapeHtml(folder.source)}</div>`
+          : '';
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="lazy" decoding="async" />
+            <span class="badge">${folder.items.length} ${fileUnit}</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">${escapeHtml(folder.title)}</div>
+              <div class="card-sub">${nameDisplay}</div>
+              ${sourceLine}
+            </div>
+            <button class="btn-download" type="button">${t.openFolder}</button>
+          </div>
+        `;
+        const wrap = card.querySelector('.thumb-wrap');
+        const img = wrap.querySelector('img');
+        attachSmoothImageLoad(img, wrap, folder.cover);
+        card.addEventListener('click', () => {
+          renderFolderItems(idx);
+          pushNavState({ view: 'folder', folderIndex: idx });
+        });
+        grid.appendChild(card);
+      });
+
+      syncBodyPaddingForNavbar();
+      requestAnimationFrame(syncFastScroll);
+    }
+
+    function renderFolderItems(folderIndex, shouldScroll = true) {
+      const t = i18n[currentLang] || i18n.en;
+      const folder = folders[folderIndex];
+      currentFolderIndex = folderIndex;
+      heroSection.hidden = true;
+      searchBar.hidden = true;
+      backBtn.hidden = false;
+      downloadAllBtn.hidden = false;
+      if (!isDownloadingAll) {
+        downloadAllBtn.textContent = t.downloadAll;
+      }
+      sectionTitle.textContent = folder.title;
+      const fileUnit = folder.items.length === 1 ? t.fileUnit : t.filesUnit;
+      countBadge.textContent = `${folder.items.length} ${fileUnit}`;
+
+      let hasMeta = false;
+      if (folder.cosplayer) {
+        const safeUrl = safeExternalUrl(folder.cosplayerUrl);
+        if (safeUrl) {
+          cosplayerTag.innerHTML = `${t.nameLabel}: <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(folder.cosplayer)} ↗</a>`;
+        } else {
+          cosplayerTag.textContent = `${t.nameLabel}: ${folder.cosplayer}`;
+        }
+        cosplayerTag.hidden = false;
+        hasMeta = true;
+      } else {
+        cosplayerTag.hidden = true;
+      }
+
+      if (folder.source) {
+        sourceTag.textContent = `${t.sourceLabel}: ${folder.source}`;
+        sourceTag.hidden = false;
+        hasMeta = true;
+      } else {
+        sourceTag.hidden = true;
+      }
+      collectionMeta.hidden = !hasMeta;
+
+      grid.innerHTML = '';
+      folder.items.forEach((item, idx) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        const rawThumb = item.type === 'video' ? (item.thumb || folder.cover) : item.src;
+        const thumbSrc = mediaUrl(rawThumb);
+        const altText = formatItemTitle(item);
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            <img src="${thumbSrc}" alt="${escapeHtml(altText)}" loading="lazy" decoding="async" />
+            <span class="badge">${item.type === 'video' ? 'VIDEO' : 'HD'}</span>
+            ${item.type === 'video' ? '<div class="play-icon">▶</div>' : ''}
+          </div>
+          <div class="card-body">
+            <button class="btn-download" type="button">${t.download}</button>
+          </div>
+        `;
+        const wrap = card.querySelector('.thumb-wrap');
+        const img = wrap.querySelector('img');
+        attachSmoothImageLoad(img, wrap, rawThumb);
+        wrap.addEventListener('click', () => openLightbox(idx));
+        card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e));
+        grid.appendChild(card);
+      });
+
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      syncBodyPaddingForNavbar();
+      requestAnimationFrame(syncFastScroll);
+    }
+
+    function openLightbox(index) {
+      if (currentFolderIndex === null) return;
+      currentIndex = index;
+      updateLightbox();
+      lightbox.hidden = false;
+      pushNavState({ view: 'lightbox', folderIndex: currentFolderIndex, index });
+    }
+
+    function updateLightbox() {
+      const folder = folders[currentFolderIndex];
+      const item = folder.items[currentIndex];
+      const titleText = formatItemTitle(item);
+      const srcUrl = mediaUrl(item.src);
+      lbMediaWrap.innerHTML = '';
+      if (item.type === 'video') {
+        const video = document.createElement('video');
+        video.src = srcUrl;
+        video.controls = true;
+        video.autoplay = true;
+        lbMediaWrap.appendChild(video);
+      } else {
+        const img = document.createElement('img');
+        img.src = srcUrl;
+        img.alt = titleText;
+        img.decoding = 'async';
+        attachSmoothImageLoad(img, null, item.src);
+        lbMediaWrap.appendChild(img);
+      }
+      lbTitle.textContent = '';
+      lbDownload.href = srcUrl;
+      lbDownload.setAttribute('download', item.src);
+      lbDownload.onclick = (e) => {
+        e.preventDefault();
+        downloadFile(item.src, item.src, e);
+      };
+    }
+
+    function closeLightboxUI() {
+      lightbox.hidden = true;
+      lbMediaWrap.innerHTML = '';
+    }
+
+    function closeLightbox() {
+      goBackOrClose('lightbox', closeLightboxUI);
+    }
+
+    lbClose.addEventListener('click', closeLightbox);
+    lbPrev.addEventListener('click', () => {
+      if (currentFolderIndex === null) return;
+      const len = folders[currentFolderIndex].items.length;
+      currentIndex = (currentIndex - 1 + len) % len;
+      updateLightbox();
+    });
+    lbNext.addEventListener('click', () => {
+      if (currentFolderIndex === null) return;
+      const len = folders[currentFolderIndex].items.length;
+      currentIndex = (currentIndex + 1) % len;
+      updateLightbox();
+    });
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    lightbox.addEventListener('touchstart', (e) => {
+      if (lightbox.hidden || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    lightbox.addEventListener('touchend', (e) => {
+      if (lightbox.hidden || currentFolderIndex === null || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        const len = folders[currentFolderIndex].items.length;
+        if (dx < 0) {
+          currentIndex = (currentIndex + 1) % len;
+        } else {
+          currentIndex = (currentIndex - 1 + len) % len;
+        }
+        updateLightbox();
+      }
+    }, { passive: true });
+
+    backBtn.addEventListener('click', () => {
+      goBackOrClose('folder', renderFolders);
+    });
+
+    homeLogo.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeLangMenu();
+      if (currentFolderIndex !== null) {
+        goBackOrClose('folder', renderFolders);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    try {
+      history.replaceState({ view: 'home' }, '');
+    } catch (err) {}
+
+    syncBodyPaddingForNavbar();
+    applyStaticText();
+    syncSearchIcons();
+    renderFolders();
+    syncFastScroll();
+
+    window.addEventListener('resize', () => {
+      syncBodyPaddingForNavbar();
+      syncFastScroll();
+      if (window.innerWidth !== lastWindowWidth) {
+        lastWindowWidth = window.innerWidth;
+        if (!reduceEffects) initParticles();
+      }
+    });
+    initParticles();
+    applyReduceEffects(reduceEffects);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
